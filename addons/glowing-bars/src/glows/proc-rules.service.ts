@@ -55,7 +55,7 @@ export class ProcRulesService {
     ) {
         this.checks = {
             usable: (spellId) => this.isUsable(spellId),
-            buff: (_spellId, rule) => this.isBuffUp(rule.value ?? 0, rule.isOwn === true),
+            buff: (_spellId, rule) => this.isBuffUp(rule.value ?? 0, rule.isOwn === true || rule.isBuffRemembered === true),
             targetType: (spellId, rule) => this.isTargetOfType(spellId, rule),
             afterBlock: () => this.stanceProcs.isAfterAvoided("BLOCK"),
             afterDodge: () => this.stanceProcs.isAfterAvoided("DODGE"),
