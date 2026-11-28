@@ -55,6 +55,11 @@ export const HELP_TEXTS = {
     HELP_WHEN: "When the reminder may show. A ready cooldown glows once, as it is ready while its When holds:",
     HELP_GLOW_TIME: "How long it shows once it is due:",
     HELP_ANIMATION: "How the glow moves, and how it looks:",
+    HELP_GLOW_ON: "Where it glows:",
+    HELP_GLOW_ON_BOTH: "your action bars, and its icons in the Cooldown Manager windows you set to glow (Bars tab).",
+    HELP_GLOW_ON_BARS: "your action bars only.",
+    HELP_GLOW_ON_ICONS:
+        "its Cooldown Manager icon only, in any window on the screen (Unsealed Wrath's stacks do by default). Nothing glows if the spell has no icon there, or Glowing Bars leaves the Cooldown Manager alone (Cooldown Manager tab).",
     HELP_BELOW:
         "Consumables: the reminder comes when you have fewer than this. Buffs, weapon buffs, seals and debuffs (Before): how long before it runs out to start glowing, such as 15s, 30m or 1h.",
     HELP_ENABLED: "Turns the row on or off; under Defaults, the whole type.",

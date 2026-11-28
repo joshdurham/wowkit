@@ -6,6 +6,7 @@ import { OnEvent } from "@wowkit/core";
 import type { MessagesService } from "@wowkit/ui";
 import { ADDABLE_TYPES } from "../settings/settings.constants";
 import { TABLE_TABS, type TableTabInfo } from "./table-tabs.constants";
+import { isGlowOnIcons } from "../tick/glow-types";
 import type { AddonLocale } from "../locale/locale.interface";
 import type { TextKey } from "../locale/texts.constants";
 import type { StyleService } from "../settings/style.service";
@@ -163,6 +164,7 @@ export class StyleTableService {
         this.windows.setTableShown(tab.types.length > 0);
         // Only the low stock is of items: the other tabs name their spells alone in the headers
         this.windows.setItemsShown(tab.types.includes("lowStock"));
+        this.windows.setGlowOnShown(tab.types.some((reminderType) => isGlowOnIcons(reminderType)));
         this.applyTableWidth(content, tab.types.length > 0);
         this.windows.showTabs(
             shownTabs.map((each) => each.key),

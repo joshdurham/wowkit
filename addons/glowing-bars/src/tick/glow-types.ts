@@ -109,3 +109,8 @@ export const TYPES: GlowType[] = [
         },
     },
 ];
+
+/** Can a reminder of this type glow on the Cooldown Manager's icons? Only then may its row choose where it glows. */
+export function isGlowOnIcons(reminderType: ReminderType): boolean {
+    return TYPES.find((glowType) => glowType.category === reminderType)?.isOnIcons !== false;
+}

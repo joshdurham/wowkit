@@ -10,7 +10,6 @@ import type {
     ActionBarsService,
     BarKeysService,
     ButtonGlow,
-    GlowAnimation,
     GlowService,
     NoticeService,
     PlayerService,
@@ -24,6 +23,7 @@ import type { StyleService } from "../settings/style.service";
 import { findWords } from "../tick/message-words";
 import { createWhenState, readWhenState } from "../tick/when-state";
 import { findLowHealthRow } from "../settings/settings.constants";
+import { findGlowTargets } from "./glow-place";
 import type { GlowCuesService } from "./glow-cues.service";
 
 /** The curve ends here: its short ramp is over at 10% health, where the glow is full. */
@@ -31,7 +31,8 @@ const CURVE_END_PERCENT = 12;
 
 export class LowHealthDefenseService {
     private glow: ButtonGlow | undefined;
-    private glowAnimation: GlowAnimation | undefined;
+    /** The animation and place (Glow on) the glow was made for. */
+    private glowKind: string | undefined;
     private readonly whenState = createWhenState();
     /** The one spell of the glow: the same list at every look. */
     private readonly spellIds: number[] = [];
@@ -70,7 +71,7 @@ export class LowHealthDefenseService {
             return;
         }
         this.updateText(spellId, style);
-        const glow = this.takeGlow(style.animation);
+        const glow = this.takeGlow(style);
         this.spellIds[0] = spellId;
         glow.show(this.spellIds, style.color);
         glow.setAlpha(alpha);
@@ -113,12 +114,15 @@ export class LowHealthDefenseService {
         return undefined;
     }
 
-    /** The glow of this animation: one made for another goes out. */
-    private takeGlow(animation: GlowAnimation): ButtonGlow {
-        if (this.glow !== undefined && this.glowAnimation === animation) return this.glow;
+    /** The glow of its look's animation and place (its Glow on): one made for another goes out. */
+    private takeGlow(style: Style): ButtonGlow {
+        const kind = `${style.animation}:${style.glowOn ?? "both"}`;
+        if (this.glow !== undefined && this.glowKind === kind) return this.glow;
         this.glow?.clear();
-        this.glow = this.glows.createButtonGlow(`lowHealthDefense:${animation}`, animation, (button) => this.isBarShown(button));
-        this.glowAnimation = animation;
+        const { isOnBars, extraTargets } = findGlowTargets(style.glowOn);
+        const isShown = (button: ActionButton) => isOnBars && this.isBarShown(button);
+        this.glow = this.glows.createButtonGlow(`lowHealthDefense:${kind}`, style.animation, isShown, extraTargets);
+        this.glowKind = kind;
         return this.glow;
     }
 

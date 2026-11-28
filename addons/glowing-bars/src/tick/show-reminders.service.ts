@@ -26,6 +26,7 @@ import type { NoticesService } from "./notices.service";
 import type { FedBuffsService } from "../reminders/fed-buffs.service";
 import type { Reminders } from "./tick.interface";
 import type { CoveredWeaponButton } from "../reminders/reminders.interface";
+import { findGlowTargets, type GlowTargets } from "../glows/glow-place";
 import { pushAll, TYPES } from "./glow-types";
 
 /** The spells that glow in one color, glow % and animation: one glow shows them. */
@@ -35,8 +36,8 @@ interface GlowGroup {
     color: Rgb;
     glowPercent: number;
     animation: GlowAnimation;
-    /** Do its spells glow on the Cooldown Manager's icons too? */
-    isOnIcons: boolean;
+    /** Where its spells glow: the action buttons, the Cooldown Manager's icons (see glow-place). */
+    targets: GlowTargets;
     spells: number[];
 }
 
@@ -233,7 +234,13 @@ export class ShowRemindersService {
             let glow = this.glows.get(group.key);
             if (glow === undefined) {
                 const key = group.key;
-                glow = this.glow.createButtonGlow(key, group.animation, (button) => this.isBarShown(button, key), group.isOnIcons);
+                const isOnBars = group.targets.isOnBars;
+                glow = this.glow.createButtonGlow(
+                    key,
+                    group.animation,
+                    (button) => isOnBars && this.isBarShown(button, key),
+                    group.targets.extraTargets,
+                );
                 this.glows.set(group.key, glow);
             }
             glow.show(group.spells, group.color);
@@ -297,12 +304,13 @@ export class ShowRemindersService {
             const reminderType = TYPES[index]!;
             for (const id of this.current[index]!) {
                 const style = this.styles.getShownStyle(reminderType.category, id);
-                // A look on the icons and the same look only on the buttons are two glows
-                const { isOnIcons } = reminderType;
-                const key = `${style.color.join(",")}|${style.glowPercent}|${style.animation}|${isOnIcons ? "icons" : "buttons"}`;
+                // A look on the icons and the same look only on the buttons are two glows, as are its places (its Glow on)
+                const targets = findGlowTargets(style.glowOn, reminderType.isOnIcons);
+                const place = `${targets.isOnBars ? "bars" : ""}+${tostring(targets.extraTargets)}`;
+                const key = `${style.color.join(",")}|${style.glowPercent}|${style.animation}|${place}`;
                 const group = groups.find((candidate) => candidate.key === key);
                 const { color, glowPercent, animation } = style;
-                if (group === undefined) groups.push({ key, color, glowPercent, animation, isOnIcons, spells: [id] });
+                if (group === undefined) groups.push({ key, color, glowPercent, animation, targets, spells: [id] });
                 else if (!group.spells.includes(id)) group.spells.push(id);
             }
         }

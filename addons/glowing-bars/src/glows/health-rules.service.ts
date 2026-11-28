@@ -8,7 +8,6 @@ import type {
     ActionBarsService,
     BarKeysService,
     ButtonGlow,
-    GlowAnimation,
     GlowService,
     NoticeService,
     PlayerService,
@@ -23,6 +22,7 @@ import { findWords } from "../tick/message-words";
 import { createWhenState, readWhenState } from "../tick/when-state";
 import type { GlowCuesService } from "./glow-cues.service";
 import { buildGroupSwitchKey, findGlowOnlyGroup, type ProcRule } from "./proc-rules.interface";
+import { findGlowTargets } from "./glow-place";
 import type { ProcRulesService } from "./proc-rules.service";
 
 /** The name this service puts its faded line up by. */
@@ -30,10 +30,10 @@ const TEXT_OWNER = "healthRules";
 /** The curve's short ramp ends this far below the percent, where the glow is full. */
 const CURVE_RAMP = 2;
 
-/** A rule's glow: the glow of its animation, and its one spell in a list kept for it. */
+/** A rule's glow: the glow of its animation and place (its kind), and its one spell in a list kept for it. */
 interface RuleGlow {
     glow: ButtonGlow;
-    animation: GlowAnimation;
+    kind: string;
     spellIds: number[];
 }
 
@@ -92,7 +92,7 @@ export class HealthRulesService {
         if (alpha === undefined) return false;
         // One glow for a group, as one row: every rule of the spell (any rank) with that group lights the same
         const key = `${name}:${group}`;
-        const ruleGlow = this.takeGlow(key, style.animation);
+        const ruleGlow = this.takeGlow(key, style);
         ruleGlow.spellIds[0] = spellId;
         ruleGlow.glow.show(ruleGlow.spellIds, style.color);
         ruleGlow.glow.setAlpha(alpha);
@@ -146,13 +146,16 @@ export class HealthRulesService {
         this.isTextShown = false;
     }
 
-    /** The glow of this rule in this animation: one made for another goes out. */
-    private takeGlow(key: string, animation: GlowAnimation): RuleGlow {
+    /** The glow of this rule in its look's animation and place (its Glow on): one made for another goes out. */
+    private takeGlow(key: string, style: Style): RuleGlow {
+        const kind = `${style.animation}:${style.glowOn ?? "both"}`;
         const kept = this.glows.get(key);
-        if (kept !== undefined && kept.animation === animation) return kept;
+        if (kept !== undefined && kept.kind === kind) return kept;
         kept?.glow.clear();
-        const glow = this.glowService.createButtonGlow(`healthRule:${key}:${animation}`, animation, (button) => this.isBarShown(button));
-        const ruleGlow = { glow, animation, spellIds: [] };
+        const { isOnBars, extraTargets } = findGlowTargets(style.glowOn);
+        const isShown = (button: ActionButton) => isOnBars && this.isBarShown(button);
+        const glow = this.glowService.createButtonGlow(`healthRule:${key}:${kind}`, style.animation, isShown, extraTargets);
+        const ruleGlow = { glow, kind, spellIds: [] };
         this.glows.set(key, ruleGlow);
         return ruleGlow;
     }

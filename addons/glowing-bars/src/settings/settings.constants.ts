@@ -11,6 +11,7 @@ import type {
     TableTab,
     When,
     MessageTextChoice,
+    GlowPlace,
 } from "./settings.interface";
 
 /** The global the TOC saves per character (## SavedVariablesPerCharacter). */
@@ -245,6 +246,9 @@ export const COOLDOWN_TYPES: CooldownType[] = ["readyCooldown", "utilityCooldown
 /** How long a message can stay, in seconds; 0 is as long as the button glows. */
 export const MESSAGE_SHOW_FOR_CHOICES = [5, 10, 20, 0];
 
+/** Where a glow can go (a look's Glow on). */
+export const GLOW_PLACES: GlowPlace[] = ["both", "bars", "icons"];
+
 /** What a message can say. */
 export const MESSAGE_TEXT_CHOICES: MessageTextChoice[] = ["typeOnly", "typeAndName", "name", "custom"];
 
@@ -276,6 +280,7 @@ function repairStyle(style: StyleOverride | undefined, reminderType: ReminderTyp
     if (type(style.messageText) === "string" && style.messageText !== "") repaired.messageText = style.messageText;
     const before = tonumber(style.before);
     if (before !== undefined && before >= 0) repaired.before = before;
+    repaired.glowOn = pickChoice(style.glowOn, GLOW_PLACES);
     return repaired;
 }
 

@@ -18,7 +18,12 @@ export function findLowHealthRow(listId: number): number {
 export const SPELL_STYLE_DEFAULTS: { [key in ReminderType]?: { [spellId: number]: StyleOverride | undefined } } = {
     // Its row has a type of its own to tell apart from: "Proc" alone would say little
     // A last-resort defensive is no use out of a fight, eating or drinking at low health
-    proc: { [DEFENSIVE_EXECUTE_ROW]: { messageTextChoice: "name" }, [findLowHealthRow(Paladin.TemplarsBulwark)]: { when: "inCombat" } },
+    // Unsealed Wrath is a buff, not a button to press: its stacks glow on its own icon in the Cooldown Manager
+    proc: {
+        [DEFENSIVE_EXECUTE_ROW]: { messageTextChoice: "name" },
+        [findLowHealthRow(Paladin.TemplarsBulwark)]: { when: "inCombat" },
+        [Paladin.UnsealedWrath]: { glowOn: "icons" },
+    },
     // Shield Block lasts 7 seconds: out of a fight it is no use
     // Battle Shout runs out in a fight and needs rage: asked for a little before it does
     missingBuff: { [Warrior.ShieldBlock]: { when: "inCombat" }, [Warrior.BattleShout]: { before: 3 } },

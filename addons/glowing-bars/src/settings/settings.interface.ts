@@ -72,7 +72,12 @@ export interface Style {
      * Seconds before a buff, weapon buff, seal or debuff runs out that its reminder comes; 0: once it is gone. Other types have none.
      */
     before?: number;
+    /** Where it glows: the action bars, the Cooldown Manager's icons, or both (none: both, see glow-place). */
+    glowOn?: GlowPlace;
 }
+
+/** Where a glow goes: the action bars and the icons of the Cooldown Manager's windows that glow, the bars alone, or the icons alone. */
+export type GlowPlace = "both" | "bars" | "icons";
 
 /** The types a spell can be added as by the player: every type but the old ranks, which are found for every spell. */
 export type AddableType =

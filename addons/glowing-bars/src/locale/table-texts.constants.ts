@@ -2,6 +2,11 @@
 export const TABLE_TEXTS = {
     TAB_TABLE_BUFFS: "Buffs",
     TAB_TABLE_DEBUFFS: "Debuffs",
+    COL_GLOW_ON: "Glow on",
+    TIP_GLOW_ON: "Where it glows: your action bars, its Cooldown Manager icon, or both.",
+    GLOW_ON_BOTH: "Both",
+    GLOW_ON_BARS: "Action bars",
+    GLOW_ON_ICONS: "Cooldown Manager",
     OPT_USE_DEBUFFS: "Use debuff reminders (beta)",
     TIP_DEBUFFS_OFF: "Switch on Use debuff reminders (beta) to change the debuffs.",
     INFO_USE_DEBUFFS:

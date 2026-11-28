@@ -12,6 +12,7 @@ import {
     learnSpell,
     PALADIN,
     playAs,
+    reloadWorld,
     type SpellDefinition,
     type World,
 } from "@wowkit/test-kit";
@@ -22,7 +23,10 @@ const HOLY_STRIKE: SpellDefinition = { id: 407676, name: "Holy Strike", rank: 1,
 const RULES_ON = { shouldUseProcRules: true, isCooldownManagerSetUp: true };
 const ICONS_SHOWN = { trackedBuffsIcons: "show", trackedBarsIcons: "show" };
 
-/** A paladin with Unsealed Wrath on button 1, its aura up with these stacks out of a fight (none: no aura). */
+/**
+ * A paladin with Unsealed Wrath on button 1, its aura up with these stacks out of a fight (none: no aura). Its glow goes on
+ * the button too (Glow on Both): by default it goes on its icon alone.
+ */
 function createPaladin(stacks: number | undefined, saved: Record<string, unknown> = {}): World {
     const world = createWorld(
         (state) => {
@@ -32,7 +36,7 @@ function createPaladin(stacks: number | undefined, saved: Record<string, unknown
             if (stacks !== undefined)
                 state.auras.push({ name: UNSEALED_WRATH.name, spellId: UNSEALED_WRATH.id, expirationTime: 1015, stacks });
         },
-        { ...RULES_ON, ...saved },
+        { ...RULES_ON, styles: { proc: { glowOn: "both" } }, ...saved },
     );
     world.advance(1);
     return world;
@@ -164,6 +168,7 @@ describe("the glow on Unsealed Wrath's own icon in the Cooldown Manager", () => 
             (state) => {
                 playAs(state, PALADIN);
                 learnSpell(state, UNSEALED_WRATH);
+                state.bars[1] = UNSEALED_WRATH.id;
                 state.auras.push({ name: UNSEALED_WRATH.name, spellId: UNSEALED_WRATH.id, expirationTime: 1015, stacks: 3 });
                 state.trackedBuffs.push({ spellId: UNSEALED_WRATH.id, isActive: true, applications: 3 });
             },
@@ -173,8 +178,37 @@ describe("the glow on Unsealed Wrath's own icon in the Cooldown Manager", () => 
         return world;
     }
 
-    it("is lit in Tracked Buffs, though the glow on its icons is not switched on", () => {
-        expect(countIconGlows(createWithIcon(ICONS_SHOWN))).toBe(1);
+    it("is lit in Tracked Buffs alone by default (its Glow on), though the glow on its icons is not switched on", () => {
+        const world = createWithIcon(ICONS_SHOWN);
+        expect(countIconGlows(world)).toBe(1);
+        expect(listGlows(world).length).toBe(0);
+    });
+
+    it("lights its button too with Glow on Both, and its button alone with Action bars", () => {
+        const both = createWithIcon({ ...ICONS_SHOWN, styles: { proc: { glowOn: "both" } } });
+        expect(listGlows(both).length).toBe(1);
+        const bars = createWithIcon({ ...ICONS_SHOWN, styles: { proc: { glowOn: "bars" } } });
+        expect(listGlows(bars).length).toBe(1);
+        expect(countIconGlows(bars)).toBe(0);
+    });
+
+    it("has its Glow on in the Advanced view of the table, Cooldown Manager by default, changed there", () => {
+        const world = createWithIcon({ ...ICONS_SHOWN, isTableAdvanced: true });
+        toggleTable();
+        showTab(world, "Procs");
+        const row = findRow(world, "Unsealed Wrath (3 stacks)");
+        const button = world.frames.find(
+            (frame) => frame.parent === row.swatch.parent && frame.text === "Cooldown Manager" && frame.isShown,
+        )!;
+        world.pickFromMenu(button, "Action bars");
+        world.advance(1);
+        expect(listGlows(world).length).toBe(1);
+        expect(countIconGlows(world)).toBe(0);
+        // Kept through a /reload: the saved look keeps its Glow on
+        const reloaded = reloadWorld(world);
+        reloaded.advance(1);
+        expect(listGlows(reloaded).length).toBe(1);
+        expect(countIconGlows(reloaded)).toBe(0);
     });
 
     it("is not lit while the addon keeps Tracked Buffs out of sight", () => {

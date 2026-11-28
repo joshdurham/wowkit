@@ -56,6 +56,7 @@ const HELP_COLUMNS: [column: keyof ReturnType<typeof findColumns>, title: TextKe
     ["when", "COL_WHEN", "HELP_WHEN"],
     ["glowTime", "COL_GLOW_TIME", "HELP_GLOW_TIME"],
     ["animation", "COL_ANIMATION", "HELP_ANIMATION"],
+    ["glowOn", "COL_GLOW_ON", "HELP_GLOW_ON"],
     ["belowLimits", "COL_BELOW", "HELP_BELOW"],
     ["enabled", "COL_ENABLED", "HELP_ENABLED"],
     ["actions", "COL_ACTIONS", "HELP_ACTIONS"],
@@ -97,6 +98,13 @@ const TEXT_HELP: [choice: TextKey, help: TextKey][] = [
     ["TEXT_CHOICE_TYPE_AND_NAME", "HELP_TEXT_TYPE_AND_NAME"],
     ["TEXT_CHOICE_NAME", "HELP_TEXT_NAME"],
     ["TEXT_CHOICE_CUSTOM", "HELP_TEXT_CUSTOM"],
+];
+
+/** Each place a glow can go, with its help. */
+const GLOW_ON_HELP: [label: TextKey, help: TextKey][] = [
+    ["GLOW_ON_BOTH", "HELP_GLOW_ON_BOTH"],
+    ["GLOW_ON_BARS", "HELP_GLOW_ON_BARS"],
+    ["GLOW_ON_ICONS", "HELP_GLOW_ON_ICONS"],
 ];
 
 /** An animation is a movement and a look: each of them, with what it is. */
@@ -194,6 +202,7 @@ export class TableHelp {
             return TYPE_HELP.map(([reminderType, typeHelp]) => ({ label: getText(TYPE_TEXTS[reminderType]), help: typeHelp }));
         if (help === "HELP_WHEN") return WHEN_HELP.map(([when, whenHelp]) => ({ label: getText(WHEN_TEXTS[when]), help: whenHelp }));
         if (help === "HELP_MESSAGE_LOOK") return TEXT_HELP.map(([choice, choiceHelp]) => ({ label: getText(choice), help: choiceHelp }));
+        if (help === "HELP_GLOW_ON") return GLOW_ON_HELP.map(([label, labelHelp]) => ({ label: getText(label), help: labelHelp }));
         if (help === "HELP_ANIMATION") return ANIMATION_HELP.map(([label, labelHelp]) => ({ label: getText(label), help: labelHelp }));
         if (help === "HELP_GLOW_TIME")
             return this.listTimes(GLOW_TIME_CHOICES, (seconds) => this.choices.findGlowTimeText(seconds), "HELP_GLOW");

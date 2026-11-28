@@ -52,10 +52,10 @@ export class GlowService {
     /** The breathing of the glows that show (round, or square and breathing): they restart together, in step. */
     private readonly pulses = new LuaSet<AnimationGroup>();
     /**
-     * Other frames a spell can glow on (icons of the Cooldown Manager), with those of the buffs' windows or not, and a text
-     * that changes when they do.
+     * Other frames a spell can glow on (icons of the Cooldown Manager): those of the windows that glow, or of every window
+     * on the screen; and a text that changes when they do.
      */
-    private findExtraTargets: ((this: void, spellId: number, isOnBuffIcons: boolean) => ActionButton[]) | undefined;
+    private findExtraTargets: ((this: void, spellId: number, isOnAllIcons: boolean) => ActionButton[]) | undefined;
     private getExtraKey: ((this: void) => string) | undefined;
     /** Those frames: their glow is beside them, as they are not the addon's to add children to. */
     private readonly extraTargets = new LuaSet<ActionButton>();
@@ -70,7 +70,7 @@ export class GlowService {
     }
 
     /** Lets spells glow on more than their action buttons. */
-    useExtraTargets(find: (this: void, spellId: number, isOnBuffIcons: boolean) => ActionButton[], getKey: (this: void) => string): void {
+    useExtraTargets(find: (this: void, spellId: number, isOnAllIcons: boolean) => ActionButton[], getKey: (this: void) => string): void {
         this.findExtraTargets = find;
         this.getExtraKey = getKey;
     }
@@ -86,14 +86,14 @@ export class GlowService {
      * is shown.
      */
     /**
-     * `extraTargets`: the glow goes on the extra targets too (the Cooldown Manager's icons); "buffIcons": on the icons of the
-     * buffs' windows as well, whether those glow or not (a buff's own icon, Unsealed Wrath at its stacks).
+     * `extraTargets`: the glow goes on the extra targets too (the Cooldown Manager's icons); "allIcons": on the icons of
+     * every window on the screen, whether it glows or not (a row whose glow goes on the icons alone).
      */
     createButtonGlow(
         glowKey: string,
         animation: GlowAnimation,
         isButtonShown?: (this: void, button: ActionButton) => boolean,
-        extraTargets: boolean | "buffIcons" = true,
+        extraTargets: boolean | "allIcons" = true,
     ): ButtonGlow {
         const glowing = new LuaSet<ActionButton>();
         let last: string | undefined;
@@ -123,7 +123,7 @@ export class GlowService {
                     .flatMap((spellId) => this.actionBars.findButtonsOf(spellId))
                     .filter((button) => isButtonShown === undefined || isButtonShown(button));
                 const targets =
-                    extraTargets === false ? [] : spellIds.flatMap((id) => this.findExtraTargets?.(id, extraTargets === "buffIcons") ?? []);
+                    extraTargets === false ? [] : spellIds.flatMap((id) => this.findExtraTargets?.(id, extraTargets === "allIcons") ?? []);
                 for (const target of targets) {
                     this.extraTargets.add(target);
                     if (!buttons.includes(target)) buttons.push(target);

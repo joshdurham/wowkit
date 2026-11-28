@@ -17,24 +17,24 @@ import {
     type BuffStacks,
     type ButtonGlow,
     type CooldownViewerService,
-    type GlowAnimation,
     type GlowGate,
     type GlowService,
     type PlayerService,
     type SpellsService,
 } from "@wowkit/wow";
 import type { IdleService } from "../character/idle.service";
-import type { AddonSettingsService } from "../settings/settings.interface";
+import type { AddonSettingsService, Style } from "../settings/settings.interface";
 import type { StyleService } from "../settings/style.service";
 import { createWhenState, readWhenState } from "../tick/when-state";
 import type { GlowCuesService } from "./glow-cues.service";
 import { buildGroupSwitchKey, findGlowOnlyGroup, findRuleStacks, type ProcRule } from "./proc-rules.interface";
+import { findGlowTargets } from "./glow-place";
 import type { ProcRulesService } from "./proc-rules.service";
 
-/** A rule's glow: the glow of its animation, and its one spell in a list kept for it. */
+/** A rule's glow: the glow of its animation and place (its kind), and its one spell in a list kept for it. */
 interface RuleGlow {
     glow: ButtonGlow;
-    animation: GlowAnimation;
+    kind: string;
     spellIds: number[];
 }
 
@@ -94,7 +94,7 @@ export class StackRulesService {
         const threshold = findRuleStacks(rule);
         if (stacks === undefined || (!stacks.isSecret && stacks.count < threshold)) return;
         const key = this.findKey(rule);
-        const ruleGlow = this.takeGlow(key, style.animation);
+        const ruleGlow = this.takeGlow(key, style);
         ruleGlow.spellIds[0] = spellId;
         ruleGlow.glow.show(ruleGlow.spellIds, style.color);
         if (this.applyGates(ruleGlow.glow, stacks, threshold)) this.litKeys.add(key);
@@ -148,18 +148,16 @@ export class StackRulesService {
         return isSafe;
     }
 
-    /** The glow of this rule in this animation: one made for another goes out. */
-    private takeGlow(key: string, animation: GlowAnimation): RuleGlow {
+    /** The glow of this rule in its look's animation and place (its Glow on): one made for another goes out. */
+    private takeGlow(key: string, style: Style): RuleGlow {
+        const kind = `${style.animation}:${style.glowOn ?? "both"}`;
         const kept = this.glows.get(key);
-        if (kept !== undefined && kept.animation === animation) return kept;
+        if (kept !== undefined && kept.kind === kind) return kept;
         kept?.glow.clear();
-        const glow = this.glowService.createButtonGlow(
-            `stackRule:${key}:${animation}`,
-            animation,
-            (button) => this.isBarShown(button),
-            "buffIcons",
-        );
-        const ruleGlow = { glow, animation, spellIds: [] };
+        const { isOnBars, extraTargets } = findGlowTargets(style.glowOn);
+        const isShown = (button: ActionButton) => isOnBars && this.isBarShown(button);
+        const glow = this.glowService.createButtonGlow(`stackRule:${key}:${kind}`, style.animation, isShown, extraTargets);
+        const ruleGlow = { glow, kind, spellIds: [] };
         this.glows.set(key, ruleGlow);
         return ruleGlow;
     }
