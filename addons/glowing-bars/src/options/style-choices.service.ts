@@ -25,11 +25,11 @@ export interface ChoiceButtons {
     glowOn: Button;
 }
 
-/** The words of each place a glow can go (its Glow on), in the list's order; none chosen is Both. */
-export const GLOW_ON_TEXTS: [place: GlowPlace, text: TextKey][] = [
-    ["both", "GLOW_ON_BOTH"],
-    ["bars", "GLOW_ON_BARS"],
-    ["icons", "GLOW_ON_ICONS"],
+/** The words of each place a glow can go (its Glow on), in the list's order, and short on its button; none chosen is Both. */
+export const GLOW_ON_TEXTS: [place: GlowPlace, text: TextKey, short: TextKey][] = [
+    ["both", "GLOW_ON_BOTH", "GLOW_ON_BOTH"],
+    ["bars", "GLOW_ON_BARS", "GLOW_ON_BARS_SHORT"],
+    ["icons", "GLOW_ON_ICONS", "GLOW_ON_ICONS_SHORT"],
 ];
 
 /** The words of each When. */
@@ -94,7 +94,7 @@ export class StyleChoicesService {
             animation: this.createChoiceButton(frame, COLUMN.animation, 124, getRow, "animation", () =>
                 ANIMATION_CHOICES.map((animation) => ({ value: animation, label: this.locale.getText(ANIMATION_TEXTS[animation]) })),
             ),
-            glowOn: this.createChoiceButton(frame, COLUMN.glowOn, 120, getRow, "glowOn", () =>
+            glowOn: this.createChoiceButton(frame, COLUMN.glowOn, 64, getRow, "glowOn", () =>
                 GLOW_ON_TEXTS.map(([place, text]) => ({ value: place, label: this.locale.getText(text) })),
             ),
         };
@@ -109,7 +109,7 @@ export class StyleChoicesService {
         buttons.glowTime.SetText(this.findGlowTimeText(style.glowTime));
         buttons.animation.SetText(this.locale.getText(ANIMATION_TEXTS[style.animation]));
         const place = style.glowOn ?? "both";
-        buttons.glowOn.SetText(this.locale.getText(GLOW_ON_TEXTS.find(([each]) => each === place)![1]));
+        buttons.glowOn.SetText(this.locale.getText(GLOW_ON_TEXTS.find(([each]) => each === place)![2]));
     }
 
     /** The Glow on of a row shows in the Advanced view, on a row of a type that can glow on the icons at all. */

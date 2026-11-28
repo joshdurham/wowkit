@@ -197,11 +197,11 @@ describe("the glow on Unsealed Wrath's own icon in the Cooldown Manager", () => 
         toggleTable();
         showTab(world, "Procs");
         const row = findRow(world, "Unsealed Wrath (3 stacks)");
-        const button = world.frames.find(
-            (frame) => frame.parent === row.swatch.parent && frame.text === "Cooldown Manager" && frame.isShown,
-        )!;
+        const button = world.frames.find((frame) => frame.parent === row.swatch.parent && frame.text === "CDM" && frame.isShown)!;
+        // The list names the places in full, the button short
         world.pickFromMenu(button, "Action bars");
         world.advance(1);
+        expect(button.text).toBe("A. bars");
         expect(listGlows(world).length).toBe(1);
         expect(countIconGlows(world)).toBe(0);
         // Kept through a /reload: the saved look keeps its Glow on

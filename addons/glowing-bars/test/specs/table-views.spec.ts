@@ -1,6 +1,6 @@
 import { createWorld, describe, expect, it, learnSpell, playAs, WARRIOR, type FakeFrame, type World } from "@wowkit/test-kit";
 import { recoverCooldown } from "./cooldown.helpers";
-import { RECKLESSNESS, findLabel, setUpWarrior, showTab, toggleTable } from "./table.helpers";
+import { RECKLESSNESS, findLabel, findRow, setUpWarrior, showTab, toggleTable } from "./table.helpers";
 
 // On the first tab, of spells alone: the name and the ID are a spell's
 const ADVANCED_ONLY = ["Spell ID", "Glow %", "Repeat", "When", "Glow time", "Animation"];
@@ -120,6 +120,15 @@ describe("the views of the table", () => {
         expect(isHeaderShown(world, "Glow on")).toBe(true);
         showTab(world, "Consumables");
         expect(isHeaderShown(world, "Glow on")).toBe(false);
+    });
+
+    it("keeps nothing when Both, the default, is picked in Glow on: no Reset comes", () => {
+        const world = createOpenTable({ isTableAdvanced: true });
+        showTab(world, "Cooldowns");
+        for (const button of world.frames.filter((frame) => frame.text === "Both" && frame.isShown)) world.pickFromMenu(button, "Both");
+        expect(world.getSavedSettings()?.styles).toEqual({});
+        expect(world.getSavedSettings()?.spellStyles).toEqual({});
+        expect(findRow(world, "Recklessness").reset.isShown).toBe(false);
     });
 
     it("has no tooltip on the controls of a row", () => {

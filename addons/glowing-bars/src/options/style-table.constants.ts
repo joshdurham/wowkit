@@ -39,10 +39,10 @@ export const COLUMN = {
     when: { x: 780, width: 108 },
     glowTime: { x: 888, width: 76 },
     animation: { x: 964, width: 130 },
-    glowOn: { x: 1094, width: 124 },
-    belowLimits: { x: 1218, width: 56 },
-    enabled: { x: 1274, width: 66 },
-    actions: { x: 1340, width: 72 },
+    glowOn: { x: 1094, width: 76 },
+    belowLimits: { x: 1170, width: 56 },
+    enabled: { x: 1226, width: 66 },
+    actions: { x: 1292, width: 72 },
 } satisfies { [name: string]: Column };
 
 /** The columns of the Basic view: the ones everybody needs. The others keep working, unseen. */

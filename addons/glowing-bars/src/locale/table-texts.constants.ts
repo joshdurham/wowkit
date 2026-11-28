@@ -7,6 +7,8 @@ export const TABLE_TEXTS = {
     GLOW_ON_BOTH: "Both",
     GLOW_ON_BARS: "Action bars",
     GLOW_ON_ICONS: "Cooldown Manager",
+    GLOW_ON_BARS_SHORT: "A. bars",
+    GLOW_ON_ICONS_SHORT: "CDM",
     OPT_USE_DEBUFFS: "Use debuff reminders (beta)",
     TIP_DEBUFFS_OFF: "Switch on Use debuff reminders (beta) to change the debuffs.",
     INFO_USE_DEBUFFS:

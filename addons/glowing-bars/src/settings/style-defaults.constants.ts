@@ -42,6 +42,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 0,
     },
     weaponBuff: {
@@ -53,6 +54,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 30,
     },
     // The paladin's gold
@@ -65,6 +67,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "inCombat",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 1.5,
     },
     // #1AA6BF, a deep turquoise: a lighter cyan glows almost white
@@ -77,6 +80,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     // A shadowy purple, apart from the buffs and the procs: a debuff goes on the enemy, so it shows with one targeted
     missingDebuff: {
@@ -88,6 +92,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "enemyTargeted",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 0,
     },
     // A short note as a totem goes, wherever the player is; each element has a colour of its own (its row)
@@ -100,6 +105,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 3,
         animation: "circling",
+        glowOn: "both",
     },
     readyCooldown: {
         color: [1, 1, 1],
@@ -110,6 +116,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "inCombat",
         glowTime: 3,
         animation: "circling",
+        glowOn: "both",
     },
     // The cooldowns of between fights (a herb, a fall, a run): white as the ready ones, and anywhere, once as each is ready
     utilityCooldown: {
@@ -121,6 +128,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 3,
         animation: "circling",
+        glowOn: "both",
     },
     proc: {
         color: [1, 0.12, 0.08],
@@ -131,6 +139,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     oldRank: {
         color: [1, 0.85, 0.2],
@@ -141,6 +150,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     // Its message is the town's: it names the reagents to buy
     lowReagent: {
@@ -152,6 +162,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "townAlert",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     // A quieter red than the procs'
     lowStock: {
@@ -163,5 +174,6 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
 };
