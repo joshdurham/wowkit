@@ -2,6 +2,7 @@
 // and how each type and spell looks, is the table's (/gb); its button is at the top.
 
 import type { AddonLocale } from "../locale/locale.interface";
+import type { TextKey } from "../locale/texts.constants";
 import type { ClassBuffsService } from "../reminders/class-buffs.service";
 import type { AddonSettingsService, AddonSettings } from "../settings/settings.interface";
 import type { ControlsService, OptionsPage, WidgetsService, OptionsTab, OptionsTexts, OptionsWindow } from "@wowkit/ui";
@@ -17,6 +18,7 @@ import { buildWelcomeTab } from "./welcome-tab";
 import type { ProfilesWindowService } from "./profiles-window.service";
 import { FAQS } from "./faq.generated";
 import { BASIC_WINDOW_WIDTH, WINDOW_HEIGHT } from "./style-table.constants";
+import { findUpdateMs, UPDATE_RATES, UPDATE_STEP_MS } from "../settings/update-rate.constants";
 
 /** How the messages come and go. */
 const MESSAGE_SWITCHES = [
@@ -120,7 +122,30 @@ export class RemindersPage implements OptionsPage {
             .enableWhen(() => this.settings.get("shouldGlowOnMacros"))
             .setIndented();
         this.reminderControls.addSwitch(tab, "shouldShowGreeting", "OPT_SHOW_GREETING", "TIP_SHOW_GREETING");
+        this.addPerformanceSection(tab);
         this.addAccountSection(tab);
+    }
+
+    /** How often the reminders are updated, in a fight and out of it: a change works at once. */
+    private addPerformanceSection(tab: OptionsTab): void {
+        this.reminderControls.addHeader(tab, "HDR_PERFORMANCE");
+        const sliders: [key: keyof typeof UPDATE_RATES, label: TextKey][] = [
+            ["inCombatUpdateMs", "OPT_UPDATE_IN_COMBAT"],
+            ["outOfCombatUpdateMs", "OPT_UPDATE_OUT_OF_COMBAT"],
+        ];
+        for (const [key, label] of sliders) {
+            const rate = UPDATE_RATES[key];
+            this.controls.addSlider(
+                tab,
+                key,
+                this.locale.getText(label),
+                this.locale.getText("TIP_UPDATE_RATE"),
+                { min: rate.min, max: rate.max, step: UPDATE_STEP_MS, defaultValue: rate.defaultValue },
+                (value) => string.format(this.locale.getText("UPDATE_RATE_VALUE"), findUpdateMs(value, rate) / 1000),
+                () => this.settings.get(key),
+                (value) => this.settings.change(key, findUpdateMs(value, rate)),
+            );
+        }
     }
 
     /** The choices for the whole account: the windows that open by themselves. The tab's Defaults, a character's, leaves them alone. */

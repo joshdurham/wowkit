@@ -127,6 +127,10 @@ export interface AddonSettings {
     isMessageSizePulseOn: boolean;
     /** How fast and how strong the pulses of the messages are, in percent. */
     messagePulseSpeed: number;
+    /** How often the reminders are updated in a fight, in milliseconds (see update-rate.constants). */
+    inCombatUpdateMs: number;
+    /** How often the reminders are updated out of a fight, in milliseconds. */
+    outOfCombatUpdateMs: number;
     /** Do all the messages of one type share a line? */
     isOneLinePerType: boolean;
     /** Does the greeting in the chat come at each login? */

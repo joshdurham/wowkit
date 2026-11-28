@@ -13,6 +13,7 @@ import type {
     MessageTextChoice,
     GlowPlace,
 } from "./settings.interface";
+import { findUpdateMs, UPDATE_RATES } from "./update-rate.constants";
 
 /** The global the TOC saves per character (## SavedVariablesPerCharacter). */
 export const SAVED_VARIABLES_NAME = "GlowingBarsCharDB";
@@ -124,6 +125,8 @@ export function createDefaultSettings(): AddonSettings {
         isMessageSizePulseOn: false,
         messagePulseSpeed: 100,
         isOneLinePerType: false,
+        inCombatUpdateMs: UPDATE_RATES.inCombatUpdateMs.defaultValue,
+        outOfCombatUpdateMs: UPDATE_RATES.outOfCombatUpdateMs.defaultValue,
         ...PARTY_SETTINGS,
         isOldRankEnabled: true,
         isLowReagentEnabled: true,
@@ -334,6 +337,8 @@ export function repairSettings(values: AddonSettings): void {
     );
     values.reagentBelow = repairLimit(values.reagentBelow, defaults.reagentBelow);
     values.stockBelow = repairLimit(values.stockBelow, defaults.stockBelow);
+    values.inCombatUpdateMs = findUpdateMs(values.inCombatUpdateMs, UPDATE_RATES.inCombatUpdateMs);
+    values.outOfCombatUpdateMs = findUpdateMs(values.outOfCombatUpdateMs, UPDATE_RATES.outOfCombatUpdateMs);
     values.customSoundFolders = repairSoundFolders(values.customSoundFolders, defaults.customSoundFolders);
     values.procRules = repairProcRules(values.procRules);
     if (type(values.disabledProcRules) !== "table") values.disabledProcRules = {};

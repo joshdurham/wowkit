@@ -1,14 +1,15 @@
-// One tick: look at the game, then show what is due. Runs every 0.5 seconds in combat and every second out of it, and
-// sooner when something happens (RefreshService asks for it). Between the two, each reminder found shows only when its look
-// says it may (the When column of the table): always, in combat, out of combat, with a living enemy, ally or anyone targeted, or (the low
-// reagents and stock) in a town or an inn; and then for its glow time, again with its repeat (GlowSchedule). What is due
-// is the finders' to say; when it shows is the player's, for each type and spell.
+// One tick: look at the game, then show what is due. Runs as often as the player set, in combat and out of it (General tab,
+// Performance), and sooner when something happens (RefreshService asks for it). Between the two, each reminder found shows
+// only when its look says it may (the When column of the table): always, in combat, out of combat, with a living enemy,
+// ally or anyone targeted, or (the low reagents and stock) in a town or an inn; and then for its glow time, again with its
+// repeat (GlowSchedule). What is due is the finders' to say; when it shows is the player's, for each type and spell.
 // A tick makes as few new tables as it can (each one is memory the game has to clear later): the filtered reminders go into
 // the same lists every time, and the tests the filter asks are made once.
 import { Interval, type OnFirstLogin, type OnLogout, type OnReady } from "@wowkit/core";
 import type { ClockService, PlayerService } from "@wowkit/wow";
-import type { CooldownType, ReminderType } from "../settings/settings.interface";
+import type { AddonSettingsService, CooldownType, ReminderType } from "../settings/settings.interface";
 import { COOLDOWN_TYPES } from "../settings/settings.constants";
+import { UPDATE_STEP_MS } from "../settings/update-rate.constants";
 import type { StyleService } from "../settings/style.service";
 import type { FindRemindersService } from "./find-reminders.service";
 import type { ShowRemindersService } from "./show-reminders.service";
@@ -17,8 +18,8 @@ import { createNoStarts, createWhenState, readWhenStarts, readWhenState } from "
 import { createEmptyReminders, filterReminders } from "./reminder-filter";
 import { GlowSchedule } from "./glow-schedule";
 
-/** Out of combat, a tick on the clock waits until this long after the last one (the clock comes every 0.5 seconds). */
-const QUIET_TICK_SECONDS = 0.9;
+/** A clock's step may come a little early: it counts as on time. */
+const CLOCK_SLACK_SECONDS = 0.01;
 
 type IsShown = (this: void, reminderType: ReminderType, id: number) => boolean;
 
@@ -48,6 +49,7 @@ export class TickService implements OnFirstLogin, OnLogout, OnReady {
         private readonly player: PlayerService,
         private readonly styles: StyleService,
         private readonly clock: ClockService,
+        private readonly settings: AddonSettingsService,
     ) {}
 
     onFirstLogin(): void {
@@ -62,10 +64,14 @@ export class TickService implements OnFirstLogin, OnLogout, OnReady {
         this.tick();
     }
 
-    /** A tick on the clock. Out of combat fewer are needed: what must come at once (procs, ready cooldowns) comes in combat. */
-    @Interval(500)
+    /**
+     * A tick on the clock, once the time set since the last one is over: read at each step, so a change of it works at once.
+     * Out of combat fewer are needed: what must come at once (procs, ready cooldowns) comes in combat.
+     */
+    @Interval(UPDATE_STEP_MS)
     tickOnClock(): void {
-        if (!this.player.isInCombat() && this.clock.getCurrentTime() - this.lastTickAt < QUIET_TICK_SECONDS) return;
+        const waitMs = this.settings.get(this.player.isInCombat() ? "inCombatUpdateMs" : "outOfCombatUpdateMs");
+        if (this.clock.getCurrentTime() - this.lastTickAt < waitMs / 1000 - CLOCK_SLACK_SECONDS) return;
         this.tick();
     }
 

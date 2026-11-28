@@ -212,7 +212,7 @@ function makeTick(addon: Addon, addonName: string, game: Game, texts: Texts, buf
             game.barKeys,
         ),
     );
-    const tick = addon.register(new TickService(finder, shower, game.player, styles, game.clock));
+    const tick = addon.register(new TickService(finder, shower, game.player, styles, game.clock, settings));
     const { player, spells, actionBars, glow, notice } = game;
     const curves = new ValueCurvesService();
     const glowParts = [player, spells, actionBars, glow, notice, curves, styles, settings, locale, buffs.idle, game.barKeys] as const;

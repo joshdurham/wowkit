@@ -4,6 +4,7 @@ import { HELP_TEXTS } from "./help-texts.constants";
 import { PROFILE_TEXTS } from "./profile-texts.constants";
 import { TABLE_TEXTS } from "./table-texts.constants";
 import { PROC_RULES_TEXTS } from "./proc-rules-texts.constants";
+import { SETTINGS_TEXTS } from "./settings-texts.constants";
 
 export const TEXTS = {
     ...TABLE_TEXTS,
@@ -11,18 +12,13 @@ export const TEXTS = {
     ...CHAT_TEXTS,
     ...PROFILE_TEXTS,
     ...PROC_RULES_TEXTS,
+    ...SETTINGS_TEXTS,
     TITLE: "Glowing Bars",
     INIT: "Loaded. Type /gb to customize your reminders.",
 
     INFO_ISSUES: "Report an issue",
     INFO_DISCORD: "Discord invite",
     INFO_COPY: "Show in chat",
-    OPT_SHOW_WHATS_NEW: "Show what's new after new features",
-    TIP_SHOW_WHATS_NEW:
-        "After an update with new features, the What's new window opens once, on the first character you log in with. This choice is for your whole account.",
-    OPT_SHOW_WELCOME: "Show the Welcome tab on new characters",
-    TIP_SHOW_WELCOME: "Opens the Welcome tab on each new character. Your first character always gets it.",
-    HDR_ALL_CHARACTERS: "All Characters",
     INFO_COPIED: "The link is in your chat box. Press Ctrl+A, then Ctrl+C to copy it.",
 
     HDR_CHARACTER: "This Character",
