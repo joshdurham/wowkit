@@ -15,6 +15,18 @@ export const CREATURE_TYPES = {
     Mechanical: 9,
 };
 
+/** The roles a rule can ask for, as saved in its value, and the word UnitGroupRolesAssigned answers for each. */
+export const GROUP_ROLES = {
+    Tank: 1,
+    Healer: 2,
+    Damage: 3,
+};
+export const GROUP_ROLE_TOKENS: { [role: number]: string } = {
+    [GROUP_ROLES.Tank]: "TANK",
+    [GROUP_ROLES.Healer]: "HEALER",
+    [GROUP_ROLES.Damage]: "DAMAGER",
+};
+
 /**
  * The groups of the rules of a spell told two ways (Shadow Bolt): by its buff's icon in the Cooldown Manager, or, where it
  * has no say, by a backup check. Each has its own row and look on the Procs tab, so the player sees which way lit it. A rule with no CDM way

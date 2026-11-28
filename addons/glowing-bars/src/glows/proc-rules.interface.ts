@@ -14,6 +14,8 @@ import type { AddonSettingsService } from "../settings/settings.interface";
  * - free / instant: the spell costs nothing, or casts at once, now
  * - targetHealth / myHealth: the target's or the player's health is at or below `value` percent (only the game knows: a glow
  *   it fades, see the services of the low health)
+ * - myRole: the player's role in the group (`value`, see GROUP_ROLES: 1 Tank, 2 Healer, 3 Damage), as the group finder or
+ *   the raid assigned it; none assigned (solo, or a group that set none) holds for no role
  */
 export type ProcConditionKind =
     | "usable"
@@ -26,7 +28,8 @@ export type ProcConditionKind =
     | "free"
     | "instant"
     | "targetHealth"
-    | "myHealth";
+    | "myHealth"
+    | "myRole";
 
 /** Every kind, for the ones read back from the saved settings. */
 export const PROC_CONDITION_KINDS: ProcConditionKind[] = [
@@ -41,6 +44,7 @@ export const PROC_CONDITION_KINDS: ProcConditionKind[] = [
     "instant",
     "targetHealth",
     "myHealth",
+    "myRole",
 ];
 
 export type ProcRuleResult = "glow" | "noGlow";
@@ -76,7 +80,7 @@ export interface BuiltInProcRule extends ProcRule {
 export const HIDDEN_KINDS: ProcConditionKind[] = ["targetHealth", "myHealth"];
 
 /** The kinds that take a value, and the ones that take none. */
-export const VALUE_KINDS: ProcConditionKind[] = ["buff", "targetType", "targetHealth", "myHealth"];
+export const VALUE_KINDS: ProcConditionKind[] = ["buff", "targetType", "targetHealth", "myHealth", "myRole"];
 
 /** The group of a rule of the player's on the health: always one (its glow can do less than the spell's row), by default its condition. */
 export function findHealthGroup(rule: ProcRule): string {

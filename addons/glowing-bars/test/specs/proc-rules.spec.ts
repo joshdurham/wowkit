@@ -47,6 +47,29 @@ function giveHolyShield(world: World): void {
 const HOLY_STRIKE_BY_SHIELD = { spellId: HOLY_STRIKE.id, kind: "buff", value: HOLY_SHIELD.id, result: "glow", priority: 1 };
 
 describe("a proc rule of the player's", () => {
+    it("lights Holy Strike in the role it asks for, and not in another or with none", () => {
+        const asTank = { spellId: HOLY_STRIKE.id, kind: "myRole", value: 1, result: "glow", priority: 1 };
+        const inRole = (role?: string) => createPaladin({ procRules: [asTank] }, (world) => (world.state.groupRole = role));
+        expect(inRole("TANK").glowsOn(1)).toBe(1);
+        expect(inRole("HEALER").glowsOn(1)).toBe(0);
+        expect(inRole(undefined).glowsOn(1)).toBe(0);
+    });
+
+    it("keeps Holy Strike dark by a No glow rule of the role, over a buff rule of a higher number", () => {
+        const darkAsHealer = { spellId: HOLY_STRIKE.id, kind: "myRole", value: 2, result: "noGlow", priority: 1 };
+        const shieldSecond = { ...HOLY_STRIKE_BY_SHIELD, priority: 2 };
+        const asHealer = createPaladin({ procRules: [darkAsHealer, shieldSecond] }, (world) => {
+            world.state.groupRole = "HEALER";
+            giveHolyShield(world);
+        });
+        expect(asHealer.glowsOn(1)).toBe(0);
+        const asDamage = createPaladin({ procRules: [darkAsHealer, shieldSecond] }, (world) => {
+            world.state.groupRole = "DAMAGER";
+            giveHolyShield(world);
+        });
+        expect(asDamage.glowsOn(1)).toBe(1);
+    });
+
     it("lights Holy Strike while Holy Shield is up, and not without it", () => {
         expect(createPaladin({ procRules: [HOLY_STRIKE_BY_SHIELD] }, giveHolyShield).glowsOn(1)).toBe(1);
         expect(createPaladin({ procRules: [HOLY_STRIKE_BY_SHIELD] }).glowsOn(1)).toBe(0);

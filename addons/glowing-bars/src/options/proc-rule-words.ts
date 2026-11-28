@@ -1,12 +1,12 @@
 // The words of the proc rules in the table: what a rule's condition says ("Buff up: Holy Shield", "Target: Undead"), and the
-// conditions the add row offers, each creature type a choice of its own.
+// conditions the add row offers, each creature type and each role a choice of its own.
 import type { SpellsService } from "@wowkit/wow";
 import type { AddonLocale } from "../locale/locale.interface";
 import type { TextKey } from "../locale/texts.constants";
-import { CREATURE_TYPES } from "../glows/proc-rules.constants";
+import { CREATURE_TYPES, GROUP_ROLES } from "../glows/proc-rules.constants";
 import type { ProcConditionKind, ProcRule } from "../glows/proc-rules.interface";
 
-/** The words of each kind; a creature type's are "Target: <type>". */
+/** The words of each kind; a creature type's are "Target: <type>", a role's "My role: <role>". */
 const KIND_TEXTS: { [kind in ProcConditionKind]: TextKey } = {
     usable: "COND_USABLE",
     buff: "COND_BUFF",
@@ -19,6 +19,7 @@ const KIND_TEXTS: { [kind in ProcConditionKind]: TextKey } = {
     instant: "COND_INSTANT",
     targetHealth: "COND_TARGET_HEALTH",
     myHealth: "COND_MY_HEALTH",
+    myRole: "COND_MY_ROLE",
 };
 
 /** The creature types a rule can ask for, in the order of the list, with their words. */
@@ -33,10 +34,18 @@ const CREATURE_TEXTS: [creatureType: number, text: TextKey][] = [
     [CREATURE_TYPES.Mechanical, "CREATURE_MECHANICAL"],
 ];
 
-/** A condition the add row offers: its kind, and the creature type for a target's. */
+/** The roles a rule can ask for, in the order of the list, with their words. */
+const ROLE_TEXTS: [role: number, text: TextKey][] = [
+    [GROUP_ROLES.Tank, "ROLE_TANK"],
+    [GROUP_ROLES.Healer, "ROLE_HEALER"],
+    [GROUP_ROLES.Damage, "ROLE_DAMAGE"],
+];
+
+/** A condition the add row offers: its kind, and the creature type for a target's, the role for a role's. */
 export interface ConditionChoice {
     kind: ProcConditionKind;
     creatureType?: number;
+    role?: number;
 }
 
 /** The conditions of the add row, in its list's order. */
@@ -52,18 +61,24 @@ export const CONDITION_CHOICES: ConditionChoice[] = [
     { kind: "instant" },
     { kind: "targetHealth" },
     { kind: "myHealth" },
+    ...ROLE_TEXTS.map(([role]) => ({ kind: "myRole" as const, role })),
 ];
 
 /** The words of a condition of the add row's list. */
 export function describeChoice(choice: ConditionChoice, locale: AddonLocale): string {
+    if (choice.kind === "myRole") {
+        const role = ROLE_TEXTS.find(([listRole]) => listRole === choice.role)?.[1];
+        return string.format(locale.getText("COND_MY_ROLE"), role !== undefined ? locale.getText(role) : "?");
+    }
     if (choice.kind !== "targetType") return locale.getText(KIND_TEXTS[choice.kind]);
     const creature = CREATURE_TEXTS.find(([creatureType]) => creatureType === choice.creatureType)?.[1];
     return string.format(locale.getText("COND_TARGET"), creature !== undefined ? locale.getText(creature) : "?");
 }
 
-/** What a rule's condition says: its kind, with its buff, creature type or percent. */
+/** What a rule's condition says: its kind, with its buff, creature type, role or percent. */
 export function describeCondition(rule: ProcRule, locale: AddonLocale, spells: SpellsService): string {
     if (rule.kind === "targetType") return describeChoice({ kind: rule.kind, creatureType: rule.value }, locale);
+    if (rule.kind === "myRole") return describeChoice({ kind: rule.kind, role: rule.value }, locale);
     const words = locale.getText(KIND_TEXTS[rule.kind]);
     if (rule.kind === "buff") {
         const buff = rule.value !== undefined ? (spells.getSpellLabel(rule.value) ?? string.format("%d", rule.value)) : "?";
