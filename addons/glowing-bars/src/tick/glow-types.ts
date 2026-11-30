@@ -10,6 +10,7 @@ export interface GlowType {
         | "isWeaponBuffEnabled"
         | "isMissingSealEnabled"
         | "isMissingTrackingEnabled"
+        | "isMissingDebuffEnabled"
         | "isTotemGoneEnabled"
         | "isReadyCooldownEnabled"
         | "isUtilityCooldownEnabled"
@@ -54,6 +55,12 @@ export const TYPES: GlowType[] = [
         isOnSetting: "isMissingTrackingEnabled",
         isOnIcons: true,
         collectSpells: (reminders, spells) => pushAll(spells, reminders.trackings),
+    },
+    {
+        category: "missingDebuff",
+        isOnSetting: "isMissingDebuffEnabled",
+        isOnIcons: true,
+        collectSpells: (reminders, spells) => pushAll(spells, reminders.debuffs),
     },
     {
         category: "totemGone",
@@ -102,3 +109,8 @@ export const TYPES: GlowType[] = [
         },
     },
 ];
+
+/** Can a reminder of this type glow on the Cooldown Manager's icons? Only then may its row choose where it glows. */
+export function isGlowOnIcons(reminderType: ReminderType): boolean {
+    return TYPES.find((glowType) => glowType.category === reminderType)?.isOnIcons !== false;
+}

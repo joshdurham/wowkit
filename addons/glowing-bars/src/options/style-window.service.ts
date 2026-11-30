@@ -45,6 +45,7 @@ const HEADER_TIPS: { [name in keyof typeof COLUMN]?: TextKey } = {
     when: "TIP_WHEN",
     glowTime: "TIP_GLOW_TIME",
     animation: "TIP_ANIMATION",
+    glowOn: "TIP_GLOW_ON",
     belowLimits: "TIP_BELOW",
     enabled: "TIP_ENABLED",
     actions: "TIP_ACTIONS",
@@ -60,6 +61,8 @@ export class StyleWindowService {
     private isTableShown = true;
     /** Does the tab shown list items too? Else the name and the ID are a spell's alone. */
     private isItemsShown = true;
+    /** Can a row of the tab shown glow on the icons? Else its Glow on column has no header. */
+    private isGlowOnShown = true;
     private customSounds: CustomSoundsSection | undefined;
     /** What the Below column holds on the tab shown (see setLastColumn). */
     private lastColumn: "below" | "before" | undefined;
@@ -112,6 +115,11 @@ export class StyleWindowService {
         this.isTableShown = isTableShown;
     }
 
+    /** A row of the tab shown can choose where it glows, or none can (the consumables, the old ranks). */
+    setGlowOnShown(isGlowOnShown: boolean): void {
+        this.isGlowOnShown = isGlowOnShown;
+    }
+
     /** The tabs this character has rows on, side by side, the one shown pressed. */
     showTabs(shown: TableTab[], current: TableTab): void {
         this.tabBar?.showTabs((index) => shown.includes(TABLE_TABS[index]!.key));
@@ -147,7 +155,11 @@ export class StyleWindowService {
         const columns = this.getColumns();
         for (const { header, hover, column } of this.headers) {
             // The Below column stays, empty and with no header, where no row of the tab has a limit
-            const isHeaderShown = this.isTableShown && (column !== "belowLimits" || this.lastColumn !== undefined);
+            // The Glow on column likewise, where no row can glow on the icons
+            const isHeaderShown =
+                this.isTableShown &&
+                (column !== "belowLimits" || this.lastColumn !== undefined) &&
+                (column !== "glowOn" || this.isGlowOnShown);
             const shown = isHeaderShown ? columns[column] : undefined;
             header.SetShown(shown !== undefined);
             hover?.SetShown(shown !== undefined);
@@ -277,6 +289,7 @@ export class StyleWindowService {
             ["when", "COL_WHEN", true],
             ["glowTime", "COL_GLOW_TIME", true],
             ["animation", "COL_ANIMATION", true],
+            ["glowOn", "COL_GLOW_ON", true],
             ["belowLimits", "COL_BELOW", true],
             ["enabled", "COL_ENABLED", true],
             ["actions", "COL_ACTIONS", true],

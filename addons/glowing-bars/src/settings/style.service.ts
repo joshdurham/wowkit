@@ -24,6 +24,7 @@ const PARTS: (keyof Style)[] = [
     "messageColor",
     "messageShowFor",
     "before",
+    "glowOn",
 ];
 
 /** A type's own look, under no spell, in the kept looks. */
@@ -161,6 +162,7 @@ export class StyleService {
             messageColor: this.pickPart(layers, "messageColor"),
             messageShowFor: this.pickPart(layers, "messageShowFor"),
             before: this.pickPart(layers, "before"),
+            glowOn: this.pickPart(layers, "glowOn"),
         };
     }
 
@@ -171,10 +173,14 @@ export class StyleService {
         return choice ?? (NAMED_TYPES.includes(reminderType) ? "typeAndName" : "typeOnly");
     }
 
-    /** The spell's own default look, where it has one; the same for every rank (by name). */
-    private getSpellDefault(reminderType: ReminderType, spellId: number | undefined): StyleOverride {
+    /**
+     * The spell's own default look, where it has one; the same for every rank (by name). A group's row of the proc rules
+     * takes its spell's (Unsealed Wrath's, at its stacks).
+     */
+    private getSpellDefault(reminderType: ReminderType, rowSpellId: number | undefined): StyleOverride {
         const defaults = SPELL_STYLE_DEFAULTS[reminderType];
-        if (defaults === undefined || spellId === undefined) return {};
+        if (defaults === undefined || rowSpellId === undefined) return {};
+        const spellId = this.groupRows.findGroup(rowSpellId)?.spellId ?? rowSpellId;
         for (const [id, look] of pairs(defaults)) {
             const name = this.spells.getSpellName(spellId);
             if (id === spellId || isSameName(this.spells.getSpellName(id as number), name)) return look ?? {};

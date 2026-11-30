@@ -75,6 +75,7 @@ export class StyleRowWidgets {
         this.edits.fillIdBox(widgets.spellIdBox, row);
         this.edits.fillBelowBox(widgets.belowBox, row);
         applyRowView(widgets, this.windows.getColumns(), this.windows.isAdvanced());
+        this.choices.showGlowOn(widgets.choices.glowOn, row, this.windows.isAdvanced());
         this.choices.fillMessageGear(widgets.messageGear, row, this.windows.isAdvanced());
     }
 

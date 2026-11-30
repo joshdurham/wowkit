@@ -1,6 +1,18 @@
 // English only: the words of the table of looks: its tabs, the choices of its When column, and the types of reminder.
 export const TABLE_TEXTS = {
     TAB_TABLE_BUFFS: "Buffs",
+    TAB_TABLE_DEBUFFS: "Debuffs",
+    COL_GLOW_ON: "Glow on",
+    TIP_GLOW_ON: "Where it glows: your action bars, its Cooldown Manager icon, or both.",
+    GLOW_ON_BOTH: "Both",
+    GLOW_ON_BARS: "Action bars",
+    GLOW_ON_ICONS: "Cooldown Manager",
+    GLOW_ON_BARS_SHORT: "A. bars",
+    GLOW_ON_ICONS_SHORT: "CDM",
+    OPT_USE_DEBUFFS: "Use debuff reminders (beta)",
+    TIP_DEBUFFS_OFF: "Switch on Use debuff reminders (beta) to change the debuffs.",
+    INFO_USE_DEBUFFS:
+        "Glows when the enemy you target lacks your debuff, or it is about to run out, and you can cast it. In a fight it is worked out from your casts. Debuffs on you are not covered.",
     TAB_TABLE_COOLDOWNS: "Cooldowns",
     TAB_TABLE_PROCS: "Procs",
     TAB_TABLE_CONSUMABLES: "Consumables",
@@ -27,6 +39,7 @@ export const TABLE_TEXTS = {
     TYPE_WEAPON_BUFF: "Weapon buff",
     TYPE_MISSING_SEAL: "Missing seal",
     TYPE_MISSING_TRACKING: "Missing tracking",
+    TYPE_MISSING_DEBUFF: "Missing debuff",
     TYPE_TOTEM_GONE: "Totem gone",
     TYPE_READY_COOLDOWN: "Ready cooldown",
     TYPE_UTILITY_COOLDOWN: "Utility cooldown",

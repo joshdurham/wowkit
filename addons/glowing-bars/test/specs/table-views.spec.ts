@@ -1,6 +1,6 @@
 import { createWorld, describe, expect, it, learnSpell, playAs, WARRIOR, type FakeFrame, type World } from "@wowkit/test-kit";
 import { recoverCooldown } from "./cooldown.helpers";
-import { RECKLESSNESS, findLabel, setUpWarrior, showTab, toggleTable } from "./table.helpers";
+import { RECKLESSNESS, findLabel, findRow, setUpWarrior, showTab, toggleTable } from "./table.helpers";
 
 // On the first tab, of spells alone: the name and the ID are a spell's
 const ADVANCED_ONLY = ["Spell ID", "Glow %", "Repeat", "When", "Glow time", "Animation"];
@@ -101,11 +101,34 @@ describe("the views of the table", () => {
         const advanced = readHeaderTips(createOpenTable({ isTableAdvanced: true }));
         // With the Before of the Buffs tab
         expect(basic.length).toBe(8);
-        expect(advanced.length).toBe(15);
+        expect(advanced.length).toBe(16);
         for (const tips of [basic, advanced]) {
             expect(tips.some((tip) => tip.includes("Reset: undoes your changes on this row."))).toBe(true);
             expect(tips.some((tip) => tip.includes("The sound that plays when the reminder starts."))).toBe(true);
         }
+    });
+
+    it("has a Glow on choice only on the rows of types that can glow on icons, and in Advanced alone", () => {
+        const placeButtons = (world: World, label: string) => listShown(world, label, "Button").filter((frame) => frame.text === "Both");
+        const world = createOpenTable({ isTableAdvanced: true, addedSpells: [{ id: 2512, reminderType: "lowStock" }] });
+        expect(placeButtons(world, "Recklessness").length).toBe(1);
+        // Low stock glows on the bars alone
+        expect(placeButtons(world, "2512").length).toBe(0);
+        expect(placeButtons(createOpenTable(), "Recklessness").length).toBe(0);
+        // Its header goes with it: none over the consumables
+        showTab(world, "Cooldowns");
+        expect(isHeaderShown(world, "Glow on")).toBe(true);
+        showTab(world, "Consumables");
+        expect(isHeaderShown(world, "Glow on")).toBe(false);
+    });
+
+    it("keeps nothing when Both, the default, is picked in Glow on: no Reset comes", () => {
+        const world = createOpenTable({ isTableAdvanced: true });
+        showTab(world, "Cooldowns");
+        for (const button of world.frames.filter((frame) => frame.text === "Both" && frame.isShown)) world.pickFromMenu(button, "Both");
+        expect(world.getSavedSettings()?.styles).toEqual({});
+        expect(world.getSavedSettings()?.spellStyles).toEqual({});
+        expect(findRow(world, "Recklessness").reset.isShown).toBe(false);
     });
 
     it("has no tooltip on the controls of a row", () => {

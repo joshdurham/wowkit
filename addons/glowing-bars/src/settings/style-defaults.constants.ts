@@ -18,7 +18,12 @@ export function findLowHealthRow(listId: number): number {
 export const SPELL_STYLE_DEFAULTS: { [key in ReminderType]?: { [spellId: number]: StyleOverride | undefined } } = {
     // Its row has a type of its own to tell apart from: "Proc" alone would say little
     // A last-resort defensive is no use out of a fight, eating or drinking at low health
-    proc: { [DEFENSIVE_EXECUTE_ROW]: { messageTextChoice: "name" }, [findLowHealthRow(Paladin.TemplarsBulwark)]: { when: "inCombat" } },
+    // Unsealed Wrath is a buff, not a button to press: its stacks glow on its own icon in the Cooldown Manager
+    proc: {
+        [DEFENSIVE_EXECUTE_ROW]: { messageTextChoice: "name" },
+        [findLowHealthRow(Paladin.TemplarsBulwark)]: { when: "inCombat" },
+        [Paladin.UnsealedWrath]: { glowOn: "icons" },
+    },
     // Shield Block lasts 7 seconds: out of a fight it is no use
     // Battle Shout runs out in a fight and needs rage: asked for a little before it does
     missingBuff: { [Warrior.ShieldBlock]: { when: "inCombat" }, [Warrior.BattleShout]: { before: 3 } },
@@ -37,6 +42,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 0,
     },
     weaponBuff: {
@@ -48,6 +54,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 30,
     },
     // The paladin's gold
@@ -60,6 +67,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "inCombat",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
         before: 1.5,
     },
     // #1AA6BF, a deep turquoise: a lighter cyan glows almost white
@@ -72,6 +80,20 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
+    },
+    // A shadowy purple, apart from the buffs and the procs: a debuff goes on the enemy, so it shows with one targeted
+    missingDebuff: {
+        color: [0.65, 0.3, 1],
+        glowPercent: 100,
+        isMessageOn: false,
+        sound: "none",
+        repeat: 0,
+        when: "enemyTargeted",
+        glowTime: 0,
+        animation: "circling",
+        glowOn: "both",
+        before: 0,
     },
     // A short note as a totem goes, wherever the player is; each element has a colour of its own (its row)
     totemGone: {
@@ -83,6 +105,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 3,
         animation: "circling",
+        glowOn: "both",
     },
     readyCooldown: {
         color: [1, 1, 1],
@@ -93,6 +116,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "inCombat",
         glowTime: 3,
         animation: "circling",
+        glowOn: "both",
     },
     // The cooldowns of between fights (a herb, a fall, a run): white as the ready ones, and anywhere, once as each is ready
     utilityCooldown: {
@@ -104,6 +128,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 3,
         animation: "circling",
+        glowOn: "both",
     },
     proc: {
         color: [1, 0.12, 0.08],
@@ -114,6 +139,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     oldRank: {
         color: [1, 0.85, 0.2],
@@ -124,6 +150,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     // Its message is the town's: it names the reagents to buy
     lowReagent: {
@@ -135,6 +162,7 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "townAlert",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
     // A quieter red than the procs'
     lowStock: {
@@ -146,5 +174,6 @@ export const STYLE_DEFAULTS: { [key in ReminderType]: Style } = {
         when: "always",
         glowTime: 0,
         animation: "circling",
+        glowOn: "both",
     },
 };

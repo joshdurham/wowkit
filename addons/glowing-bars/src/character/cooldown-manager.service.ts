@@ -59,7 +59,7 @@ export class CooldownManagerService implements OnLogin, OnLogout {
         this.chooseDefaults();
         this.buttons.useOtherPlaces((spellId) => this.hasGlowIcon(spellId));
         this.glow.useExtraTargets(
-            (spellId) => this.listGlowIcons(spellId),
+            (spellId, isOnAllIcons) => this.listGlowIcons(spellId, isOnAllIcons),
             () => {
                 const windows = this.listGlowWindows();
                 return windows.length > 0 ? this.viewer.getIconsKey(windows) : "";
@@ -91,6 +91,16 @@ export class CooldownManagerService implements OnLogin, OnLogout {
         return this.glowWindows;
     }
 
+    /**
+     * The windows a glow on the icons alone goes on (its row's Glow on): every one on the screen, whatever its switch, but one
+     * kept out of sight; none while the addon leaves the manager alone.
+     */
+    private listShownWindows(): CooldownWindow[] {
+        if (this.settings.get("cooldownManagerAccess") === "off") return [];
+        const hidden = this.listHiddenWindows();
+        return COOLDOWN_WINDOWS.filter((window) => !hidden.includes(window));
+    }
+
     /** The windows worked out are kept while the settings, and whether another addon runs the manager, stay the same. */
     private checkWindowsKept(): void {
         const isRunByOther = this.viewer.isRunByOtherAddon();
@@ -112,8 +122,8 @@ export class CooldownManagerService implements OnLogin, OnLogout {
         return name !== undefined && this.viewer.hasDrawnIcon(name, windows);
     }
 
-    private listGlowIcons(spellId: number): ActionButton[] {
-        const windows = this.listGlowWindows();
+    private listGlowIcons(spellId: number, isOnAllIcons: boolean): ActionButton[] {
+        const windows = isOnAllIcons ? this.listShownWindows() : this.listGlowWindows();
         const name = windows.length > 0 ? this.spells.getSpellName(spellId) : undefined;
         return name !== undefined ? this.viewer.findIconsOf(name, windows) : [];
     }

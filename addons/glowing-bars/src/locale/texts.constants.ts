@@ -4,6 +4,7 @@ import { HELP_TEXTS } from "./help-texts.constants";
 import { PROFILE_TEXTS } from "./profile-texts.constants";
 import { TABLE_TEXTS } from "./table-texts.constants";
 import { PROC_RULES_TEXTS } from "./proc-rules-texts.constants";
+import { SETTINGS_TEXTS } from "./settings-texts.constants";
 
 export const TEXTS = {
     ...TABLE_TEXTS,
@@ -11,18 +12,13 @@ export const TEXTS = {
     ...CHAT_TEXTS,
     ...PROFILE_TEXTS,
     ...PROC_RULES_TEXTS,
+    ...SETTINGS_TEXTS,
     TITLE: "Glowing Bars",
     INIT: "Loaded. Type /gb to customize your reminders.",
 
     INFO_ISSUES: "Report an issue",
     INFO_DISCORD: "Discord invite",
     INFO_COPY: "Show in chat",
-    OPT_SHOW_WHATS_NEW: "Show what's new after new features",
-    TIP_SHOW_WHATS_NEW:
-        "After an update with new features, the What's new window opens once, on the first character you log in with. This choice is for your whole account.",
-    OPT_SHOW_WELCOME: "Show the Welcome tab on new characters",
-    TIP_SHOW_WELCOME: "Opens the Welcome tab on each new character. Your first character always gets it.",
-    HDR_ALL_CHARACTERS: "All Characters",
     INFO_COPIED: "The link is in your chat box. Press Ctrl+A, then Ctrl+C to copy it.",
 
     HDR_CHARACTER: "This Character",
@@ -238,7 +234,7 @@ export const TEXTS = {
     WELCOME_PRESS_COPY: "Now press Ctrl+C",
     OPT_AFK_RAINBOW: "Rainbow when AFK",
     TIP_AFK_RAINBOW: "While you are AFK, your action buttons light up in rainbow colors, on every bar at once. Default: off.",
-    TIP_FADE_ONLY: "The game hides the target's health, so the addon can't tell when this glow starts: it can't play a sound or time it.",
+    TIP_FADE_ONLY: "The game hides what this glow goes by, so the addon can't tell when it starts: it can't play a sound or time it.",
     TIP_ADD_READY_COOLDOWN: "A cooldown to use in a fight: a spell, or a trinket. Enter its Spell ID (a trinket's Use spell ID).",
     TIP_ADD_UTILITY_COOLDOWN:
         "A cooldown of between fights: a spell, or an item like a hearthstone. Enter its Spell ID (an item's Use spell ID).",
@@ -250,6 +246,7 @@ export const TEXTS = {
     TIP_ADD_LOW_STOCK: "An item to keep count of: arrows, drinks, candles. Enter its Item ID.",
     TIP_ADD_MISSING_SEAL: "A seal of yours the lists lack. Enter its Spell ID.",
     TIP_ADD_MISSING_TRACKING: "A tracking of yours the lists lack. Enter its Spell ID.",
+    TIP_ADD_MISSING_DEBUFF: "A debuff to keep on your enemy (Serpent Sting, Hunter's Mark). Enter its Spell ID.",
     TIP_ADD_IDS: "IDs show in tooltips once turned on in Settings / General.",
     HDR_TABLE_ADD_SPELL: "Add Spell by ID",
     HDR_TABLE_ADD_ITEM: "Add Item by ID",
@@ -291,6 +288,7 @@ export const TEXTS = {
     TEXT_WEAPON: "Weapon buff",
     TEXT_SEAL: "Missing seal",
     TEXT_TRACKING: "Missing tracking",
+    TEXT_DEBUFF: "Missing debuff",
     TEXT_TOTEM_GONE: "Totem gone",
     ELEMENT_FIRE: "Fire",
     ELEMENT_EARTH: "Earth",

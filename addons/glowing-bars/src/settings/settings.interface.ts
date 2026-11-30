@@ -9,6 +9,7 @@ export type ReminderType =
     | "weaponBuff"
     | "missingSeal"
     | "missingTracking"
+    | "missingDebuff"
     | "totemGone"
     | "readyCooldown"
     | "utilityCooldown"
@@ -68,10 +69,15 @@ export interface Style {
     /** Seconds the message stays; 0: as long as the button glows; none: the usual time (NOTICE_SECONDS). */
     messageShowFor?: number;
     /**
-     * Seconds before a buff, weapon buff or seal runs out that its reminder comes; 0: once it is gone. Other types have none.
+     * Seconds before a buff, weapon buff, seal or debuff runs out that its reminder comes; 0: once it is gone. Other types have none.
      */
     before?: number;
+    /** Where it glows: the action bars, the Cooldown Manager's icons, or both (none: both, see glow-place). */
+    glowOn?: GlowPlace;
 }
+
+/** Where a glow goes: the action bars and the icons of the Cooldown Manager's windows that glow, the bars alone, or the icons alone. */
+export type GlowPlace = "both" | "bars" | "icons";
 
 /** The types a spell can be added as by the player: every type but the old ranks, which are found for every spell. */
 export type AddableType =
@@ -79,6 +85,7 @@ export type AddableType =
     | "weaponBuff"
     | "missingSeal"
     | "missingTracking"
+    | "missingDebuff"
     | "lowReagent"
     | "readyCooldown"
     | "utilityCooldown"
@@ -86,7 +93,7 @@ export type AddableType =
     | "lowStock";
 
 /** The tabs of the table of looks (TABLE_TABS). */
-export type TableTab = "buffs" | "cooldowns" | "procRules" | "procs" | "consumables" | "oldRanks" | "sounds" | "help";
+export type TableTab = "buffs" | "debuffs" | "cooldowns" | "procRules" | "procs" | "consumables" | "oldRanks" | "sounds" | "help";
 
 /** The types of a cooldown that glows as it is ready: the ones of a fight, and the ones of between fights (a herb, a fall). */
 export type CooldownType = "readyCooldown" | "utilityCooldown";
@@ -120,6 +127,10 @@ export interface AddonSettings {
     isMessageSizePulseOn: boolean;
     /** How fast and how strong the pulses of the messages are, in percent. */
     messagePulseSpeed: number;
+    /** How often the reminders are updated in a fight, in milliseconds (see update-rate.constants). */
+    inCombatUpdateMs: number;
+    /** How often the reminders are updated out of a fight, in milliseconds. */
+    outOfCombatUpdateMs: number;
     /** Do all the messages of one type share a line? */
     isOneLinePerType: boolean;
     /** Does the greeting in the chat come at each login? */
@@ -204,6 +215,8 @@ export interface AddonSettings {
     isProcEnabled: boolean;
     /** The procs go by the proc rules (beta), a new engine, instead of the built-in one. */
     shouldUseProcRules: boolean;
+    /** The debuffs on the enemy targeted are reminded of (beta): the switch of the Debuffs tab. */
+    shouldUseDebuffs: boolean;
     /** The proc rules the player added. */
     procRules: ProcRule[];
     /** The built-in proc rules the player switched off, by their key ("20271:targetType:6"). */
@@ -212,6 +225,10 @@ export interface AddonSettings {
     isMissingSealEnabled: boolean;
     /** A miner or a herbalist with no tracking on. */
     isMissingTrackingEnabled: boolean;
+    /** A debuff of the player's, added by its ID, missing on the target in a fight (Serpent Sting, Hunter's Mark). */
+    isMissingDebuffEnabled: boolean;
+    /** How long each debuff of the player's lasts, as learned from its aura on a target (by its name key). */
+    debuffDurations: { [debuffKey: string]: number | undefined };
     /** A shaman's totem that is gone (killed, run out): the one dropped last in its element glows. */
     isTotemGoneEnabled: boolean;
     /** The totem the shaman dropped last in each slot (1 fire, 2 earth, 3 water, 4 air), kept across logins. */

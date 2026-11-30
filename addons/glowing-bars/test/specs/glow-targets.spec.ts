@@ -79,6 +79,18 @@ describe("the glow on the Cooldown Manager's icons", () => {
         expect(countIconGlows(createPriest({ ...ICONS_SHOWN, barsThatGlow: { trackedBuffs: true } }))).toBe(1);
     });
 
+    it("goes on the icon alone with its row's Glow on set to Cooldown Manager, though the icons' switch is off", () => {
+        const world = createPriest({ ...ICONS_SHOWN, styles: { missingBuff: { glowOn: "icons" } } });
+        expect(countIconGlows(world)).toBe(1);
+        expect(world.glowsOn(1)).toBe(0);
+    });
+
+    it("keeps to the button with its Glow on set to Action bars, though the icons' switch is on", () => {
+        const world = createPriest({ ...ICONS_SHOWN, barsThatGlow: { trackedBuffs: true }, styles: { missingBuff: { glowOn: "bars" } } });
+        expect(countIconGlows(world)).toBe(0);
+        expect(world.glowsOn(1)).toBe(1);
+    });
+
     it("lights the icon of the spell when it is switched on", () => {
         expect(countIconGlows(createPriest({ barsThatGlow: { trackedBuffs: true }, ...ICONS_SHOWN }))).toBe(1);
     });
